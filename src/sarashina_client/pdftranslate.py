@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 
 API_URL = "https://api.sarashina.ai/v1/translate"
 MAX_CHARS = 4800
-MIN_INTERVAL = 10.0
+MIN_INTERVAL = 2.0
 MAX_RETRIES = 5
 
 

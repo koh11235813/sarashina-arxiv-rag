@@ -39,7 +39,7 @@ uv run chat -m sarashina3-nano "この文を要約して: ..."
 uv run chat -s "あなたは関西弁で話します" "今日の天気は？"
 ```
 
-主なオプション: `-m/--model`（既定 `sarashina3-mini`）、`-s/--system`、`-t/--temperature`、`--no-stream`、`--api-key`。応答は既定でストリーミング表示され、返答本文が標準出力に出力されます。`-t/--temperature` を指定しない場合はリクエストに含めず API 既定値に任せます。
+主なオプション: `-m/--model`（既定 `sarashina3.2-mini-thinking`）、`-s/--system`、`-t/--temperature`、`--no-stream`、`--api-key`。応答は既定でストリーミング表示され、返答本文が標準出力に出力されます。`-t/--temperature` を指定しない場合はリクエストに含めず API 既定値に任せます。
 
 ### translate
 
@@ -49,7 +49,7 @@ uv run translate "I'll give it a shot, no cap." --to ja
 uv run translate "今日はいい天気ですね" --from ja   # → en
 ```
 
-`--from` / `--to` は `ja` か `en`（片方だけ指定すればもう片方は逆言語、省略時は `ja → en`）。両方指定した場合はその組み合わせをそのまま使います。翻訳は `sarashina3-translate` が使われ、`--api-key` で API キーを上書きできます。訳文は標準出力に表示されます。
+`--from` / `--to` は `ja` か `en`（片方だけ指定すればもう片方は逆言語、省略時は `ja → en`）。両方指定した場合はその組み合わせをそのまま使います。翻訳は `sarashina3.2-translate` が使われ、`--api-key` で API キーを上書きできます。訳文は標準出力に表示されます。
 
 ### pdftranslate
 
@@ -77,10 +77,10 @@ http://127.0.0.1:8000 を開きます。
 2. 左ペインの本文を**段落（チャンク）単位でクリックすると日本語訳を表示**し、もう一度クリックで原文 ↔ 訳文をトグル（訳はチャンク単位でキャッシュされ再利用）。
 3. 右ペインで論文について日本語で質問。
 4. 内部で質問文を**英訳**し、その英語を `RETRIEVAL_QUERY` で埋め込み → コサイン top-k → `sarashina3-rerank` で再順位付け。
-5. 上位チャンク（英語原文、ページ出典つき）を文脈に `sarashina3-mini` が日本語で回答（SSE ストリーミング、Markdown 表示、数式 `$...$` / `$$...$$` は KaTeX で描画）。回答末尾に参考ページを表示。
+5. 上位チャンク（英語原文、ページ出典つき）を文脈に `sarashina3.2-mini-thinking` が日本語で回答（SSE ストリーミング、Markdown 表示、数式 `$...$` / `$$...$$` は KaTeX で描画）。回答末尾に参考ページを表示。
 
 - インデックス: 抽出した原文チャンクを `RETRIEVAL_DOCUMENT` で埋め込み。
-- チャンク翻訳: 段落クリック時に `sarashina3-translate`（en → ja）でそのチャンクだけ翻訳。既訳はキャッシュから即返し、API は呼びません。
+- チャンク翻訳: 段落クリック時に `sarashina3.2-translate`（en → ja）でそのチャンクだけ翻訳。既訳はキャッシュから即返し、API は呼びません。
 - キャッシュ（`~/.cache/sarashina-client`、`SARASHINA_CACHE_DIR` で変更可）:
   - **索引キャッシュ**: arXiv ID（＋ページ範囲）または URL 単位で索引全体を保存。同じ条件の再構築は全処理をスキップ。
   - **埋め込みキャッシュ**: 文書単位で「チャンク本文のハッシュ → ベクトル」を保存。ページ範囲が広がっても（例: 1-3 → 1-全）既存チャンクの埋め込みを再利用し、不足分だけ埋め込みます。
@@ -119,15 +119,16 @@ Sarashina API はモデルごとに **1 分あたりのリクエスト数（RPM�
 
 | モデル | RPM |
 | --- | --- |
-| sarashina3-mini | 6 |
-| sarashina3-guard | 6 |
-| sarashina3-translate | 6 |
+| sarashina3.2-mini-thinking | 30 |
+| sarashina3.2v-nano-thinking | 30 |
 | sarashina3-nano | 60 |
+| sarashina3-guard | 6 |
 | sarashina3-embedding | 60 |
 | sarashina3-rerank | 60 |
+| sarashina3.2-translate | 30 |
 
-- `pdftranslate` は 6 RPM を守るため各リクエスト間に待機を入れ、`429` は指数バックオフで再試行します。
-- `sarashina-web` は埋め込み（60 RPM）で `429` 時に指数バックオフ、質問ごとに `translate`（6 RPM）で 1 回クエリを英訳します。
+- `pdftranslate` は 30 RPM を守るため各リクエスト間に待機を入れ、`429` は指数バックオフで再試行します。
+- `sarashina-web` は埋め込み（60 RPM）で `429` 時に指数バックオフ、質問ごとに `translate`（30 RPM）で 1 回クエリを英訳します。
 - 論文全体の埋め込みはチャンク数だけ時間がかかります。ページ範囲で絞るのが現実的です。
 - スキャン画像のみの PDF はテキストを抽出できないため、事前に OCR が必要です。
 

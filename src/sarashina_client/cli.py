@@ -8,7 +8,7 @@ import urllib.request
 from dotenv import load_dotenv
 
 API_URL = "https://api.sarashina.ai/v1/chat/completions"
-DEFAULT_MODEL = "sarashina3-mini"
+DEFAULT_MODEL = "sarashina3.2-mini-thinking"
 
 
 def build_parser() -> argparse.ArgumentParser:
