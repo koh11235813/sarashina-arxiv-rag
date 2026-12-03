@@ -23,7 +23,7 @@ from .pdftranslate import (
 from .rag import Embedder, retrieve
 
 CHAT_URL = "https://api.sarashina.ai/v1/chat/completions"
-CHAT_MODEL = "sarashina3-mini"
+CHAT_MODEL = "sarashina3.2-mini-thinking"
 SUGGEST_MODEL = "sarashina3-nano"
 
 app = FastAPI(title="Sarashina arXiv RAG")
